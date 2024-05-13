@@ -198,6 +198,8 @@ class FJSPFileGenerator(Generator):
         end_idx = self.start_idx + batch_size
         td = self.td[self.start_idx : end_idx]
         self.start_idx += batch_size
+        if self.start_idx >= self.num_samples:
+            self.start_idx = 0
         return td
 
     @staticmethod
