@@ -22,10 +22,14 @@ def env_init_embedding(env_name: str, config: dict) -> nn.Module:
         "matnet": MatNetInitEmbedding,
         "cvrp": VRPInitEmbedding,
         "cvrptw": VRPTWInitEmbedding,
+        "vrpb": VRPBInitEmbedding,
         "cvrpmvc": VRPInitEmbedding,
         "svrp": SVRPInitEmbedding,
         "sdvrp": VRPInitEmbedding,
         "pctsp": PCTSPInitEmbedding,
+        "cpctsp": CPCTSPInitEmbedding,
+        "cpctspb": CPCTSPBInitEmbedding,
+        "cpctsptw": CPCTSPInitEmbedding,
         "spctsp": PCTSPInitEmbedding,
         "op": OPInitEmbedding,
         "dpp": DPPInitEmbedding,
@@ -137,6 +141,39 @@ class VRPInitEmbedding(nn.Module):
         out = torch.cat((depot_embedding, node_embeddings), -2)
         return out
 
+class VRPBInitEmbedding(nn.Module):
+    """Initial embedding for VRPB with linehaul/backhaul flag."""
+
+    def __init__(
+        self,
+        embed_dim: int = None,
+        # embedding_dim: int = None,
+        linear_bias: bool = True,
+        node_dim: int = 4,
+    ):
+        super(VRPBInitEmbedding, self).__init__()
+        # allow both legacy `embedding_dim` and usual `embed_dim`
+        #embed_dim = embed_dim if embed_dim is not None else embedding_dim
+        #if embed_dim is None:
+        #    raise ValueError("VRPBInitEmbedding requires `embed_dim` or `embedding_dim`")
+        node_dim = node_dim  # 4: x, y, demand, linehaul/backhaul flag
+        self.init_embed = nn.Linear(node_dim, embed_dim, linear_bias)
+        self.init_embed_depot = nn.Linear(2, embed_dim, linear_bias)
+
+    def forward(self, td):
+        # [batch, 1, 2]-> [batch, 1, embedding_dim]
+        depot, cities = td["locs"][:, :1, :], td["locs"][:, 1:, :]
+        depot_embedding = self.init_embed_depot(depot)
+        # [batch, n_city, 2, batch, n_city, 1]  -> [batch, n_city, embedding_dim]
+        ld_to_contact = td['lb_mask'].unsqueeze(-1)
+        node_embeddings = self.init_embed(
+            torch.cat((cities, td["demand"][..., None], ld_to_contact), -1)
+        )
+        
+        # print(ld_to_contact.shape, depot_embedding.shape, node_embeddings.shape)
+        # [batch, n_city+1, embedding_dim]
+        out = torch.cat((depot_embedding, node_embeddings), -2)
+        return out
 
 class VRPTWInitEmbedding(VRPInitEmbedding):
     def __init__(self, embed_dim, linear_bias=True, node_dim: int = 6):
@@ -257,6 +294,70 @@ class PCTSPInitEmbedding(nn.Module):
         return out
 
 
+class CPCTSPInitEmbedding(nn.Module):
+    """Initial embedding for the Prize Collecting Traveling Salesman Problems (PCTSP).
+    Embed the following node features to the embedding space:
+        - locs: x, y coordinates of the nodes (depot and customers separately)
+        - expected_prize: expected prize for visiting the customers.
+            In PCTSP, this is the actual prize. In SPCTSP, this is the expected prize.
+        - penalty: penalty for not visiting the customers
+    """
+
+    def __init__(self, embed_dim, linear_bias=True):
+        super(CPCTSPInitEmbedding, self).__init__()
+        node_dim = 3  # x, y, prize, penalty
+        self.init_embed = nn.Linear(node_dim, embed_dim, linear_bias)
+        self.init_embed_depot = nn.Linear(2, embed_dim, linear_bias)
+
+    def forward(self, td):
+        depot, cities = td["locs"][:, :1, :], td["locs"][:, 1:, :]
+        depot_embedding = self.init_embed_depot(depot)
+        node_embeddings = self.init_embed(
+            torch.cat(
+                (
+                    cities,
+                    td["penalty"][..., 1:, None],
+                ),
+                -1,
+            )
+        )
+        # batch, n_city+1, embed_dim
+        out = torch.cat((depot_embedding, node_embeddings), -2)
+        return out
+
+class CPCTSPBInitEmbedding(nn.Module):
+    """Initial embedding for the Prize Collecting Traveling Salesman Problems (PCTSP).
+    Embed the following node features to the embedding space:
+        - locs: x, y coordinates of the nodes (depot and customers separately)
+        - expected_prize: expected prize for visiting the customers.
+            In PCTSP, this is the actual prize. In SPCTSP, this is the expected prize.
+        - penalty: penalty for not visiting the customers
+    """
+
+    def __init__(self, embed_dim, linear_bias=True):
+        super(CPCTSPBInitEmbedding, self).__init__()
+        node_dim = 4  # x, y, prize, penalty
+        self.init_embed = nn.Linear(node_dim, embed_dim, linear_bias)
+        self.init_embed_depot = nn.Linear(2, embed_dim, linear_bias)
+
+    def forward(self, td):
+        depot, cities = td["locs"][:, :1, :], td["locs"][:, 1:, :]
+        depot_embedding = self.init_embed_depot(depot)
+        ld_to_contact = td['lb_mask'].unsqueeze(-1)
+        node_embeddings = self.init_embed(
+            torch.cat(
+                (
+                    cities,
+                    td["penalty"][..., 1:, None],
+                    ld_to_contact
+                ),
+                -1,
+            )
+        )
+        # batch, n_city+1, embed_dim
+        out = torch.cat((depot_embedding, node_embeddings), -2)
+        return out
+    
 class OPInitEmbedding(nn.Module):
     """Initial embedding for the Orienteering Problems (OP).
     Embed the following node features to the embedding space:

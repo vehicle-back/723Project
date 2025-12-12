@@ -1,3 +1,4 @@
+from pathlib import Path
 from typing import Optional, Tuple
 
 import hydra
@@ -68,13 +69,36 @@ def run(cfg: DictConfig) -> Tuple[dict, dict]:
         log.info("Logging hyperparameters!")
         utils.log_hyperparameters(object_dict)
 
+    def resolve_ckpt_path() -> Optional[str]:
+        ckpt_path = cfg.get("ckpt_path")
+        if ckpt_path != "auto":
+            return ckpt_path
+
+        outputs_dir = Path(cfg.paths.root_dir) / "outputs"
+        if not outputs_dir.exists():
+            log.warning("ckpt_path=auto but outputs directory not found")
+            return None
+
+        candidates = sorted(
+            outputs_dir.glob("**/checkpoints/*.ckpt"),
+            key=lambda p: p.stat().st_mtime,
+            reverse=True,
+        )
+        if not candidates:
+            log.warning("ckpt_path=auto but no checkpoint files were found")
+            return None
+
+        resolved = str(candidates[0])
+        log.info(f"Auto-resolved ckpt_path to latest checkpoint: {resolved}")
+        return resolved
+
     if cfg.get("compile", False):
         log.info("Compiling model!")
         model = torch.compile(model)
 
     if cfg.get("train"):
         log.info("Starting training!")
-        trainer.fit(model=model, ckpt_path=cfg.get("ckpt_path"))
+        trainer.fit(model=model, ckpt_path=resolve_ckpt_path())
 
         train_metrics = trainer.callback_metrics
 
@@ -95,7 +119,7 @@ def run(cfg: DictConfig) -> Tuple[dict, dict]:
     return metric_dict, object_dict
 
 
-@hydra.main(version_base="1.3", config_path="../../configs", config_name="main.yaml")
+@hydra.main(version_base="1.3", config_path="../../configs", config_name="main_cvrp.yaml")
 def train(cfg: DictConfig) -> Optional[float]:
     # apply extra utilities
     # (e.g. ask for tags if none are provided in cfg, print cfg tree, etc.)

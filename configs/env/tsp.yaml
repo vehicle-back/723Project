@@ -2,7 +2,7 @@ _target_: rl4co.envs.TSPEnv
 name: tsp
 
 generator_params:
-  num_loc: 20
+  num_loc: 30
   loc_distribution: uniform
 
 data_dir: ${paths.root_dir}/data/tsp

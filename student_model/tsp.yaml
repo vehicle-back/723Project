@@ -1,0 +1,49 @@
+# -----------------------------
+# Teacher checkpoint & env
+# -----------------------------
+checkpoint_path: "/home/probing/rl4co/logs/train/runs/tsp50/am-tsp50/2025-12-02_14-41-16/checkpoints/epoch_065.ckpt"
+env_name: "tsp"
+num_loc: 50
+seed: 4321
+
+# -----------------------------
+# Student model
+# -----------------------------
+num_students: 5
+student_embed_dim: 32
+student_head: 2
+student_encoding_layers: 3
+student_sparse_attention: True
+# -----------------------------
+# Gating Model (If used)
+# -----------------------------
+gated_embed_dim: 32
+gated_head: 2
+# -----------------------------
+# Training hyperparameters
+# -----------------------------
+total_iters: 100
+rollout_batch: 256
+num_rollouts: 10
+train_batch: 1024
+lr: 0.0001
+decode_type: "greedy"
+lambda_div: 1000
+
+# -----------------------------
+# Validation
+# -----------------------------
+val_num_rollouts: 5
+val_batch: 1024
+temperature: 1.0
+
+# -----------------------------
+# Logging & checkpoint
+# -----------------------------
+save_root: "./student_logs_d_tsp"
+save_interval: 1
+
+# -----------------------------
+# Device
+# -----------------------------
+device: "cuda"

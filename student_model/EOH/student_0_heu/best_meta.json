@@ -1,0 +1,5 @@
+{
+  "generation": 2,
+  "score": 0.24924063682556152,
+  "algorithm": "Prioritize routing to the unvisited node that optimally balances demand, proximity, and time window constraints with a slightly greater emphasis on proximity while respecting vehicle capacity limits."
+}

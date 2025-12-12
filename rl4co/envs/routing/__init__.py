@@ -4,6 +4,7 @@ from rl4co.envs.routing.cvrp.env import CVRPEnv
 from rl4co.envs.routing.cvrp.generator import CVRPGenerator
 from rl4co.envs.routing.cvrpmvc.env import CVRPMVCEnv
 from rl4co.envs.routing.cvrptw.env import CVRPTWEnv
+from rl4co.envs.routing.vrpb.env import VRPBEnv
 from rl4co.envs.routing.cvrptw.generator import CVRPTWGenerator
 from rl4co.envs.routing.mdcpdp.env import MDCPDPEnv
 from rl4co.envs.routing.mdcpdp.generator import MDCPDPGenerator
@@ -15,6 +16,12 @@ from rl4co.envs.routing.op.env import OPEnv
 from rl4co.envs.routing.op.generator import OPGenerator
 from rl4co.envs.routing.pctsp.env import PCTSPEnv
 from rl4co.envs.routing.pctsp.generator import PCTSPGenerator
+from rl4co.envs.routing.cpctsp.env import CPCTSPEnv
+from rl4co.envs.routing.cpctsp.generator import CPCTSPGenerator
+from rl4co.envs.routing.cpctspb.env import CPCTSPBEnv
+from rl4co.envs.routing.cpctspb.generator import CPCTSPBGenerator
+from rl4co.envs.routing.cpctsptw.env import CPCTSPTWEnv
+from rl4co.envs.routing.cpctsptw.generator import CPCTSPTWGenerator
 from rl4co.envs.routing.pdp.env import PDPEnv, PDPRuinRepairEnv
 from rl4co.envs.routing.pdp.generator import PDPGenerator
 from rl4co.envs.routing.sdvrp.env import SDVRPEnv

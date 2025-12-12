@@ -10,12 +10,12 @@ defaults:
   - trainer: default.yaml
   - paths: default.yaml
   - extras: default.yaml
-  - model: default.yaml
-  - env: default.yaml
+  - model: am.yaml
+  - env: cvrptw.yaml
 
   # experiment configs allow for version control of specific hyperparameters
   # e.g. best hyperparameters for given model and datamodule
-  - experiment: base.yaml # set baseline experiment
+  - experiment: amcvrptw.yaml # set baseline experiment
 
   # config for hyperparameter optimization
   - hparams_search: null
@@ -46,6 +46,7 @@ test: True
 compile: False
 
 # simply provide checkpoint path to resume training
+# set to a .ckpt path or "auto" to load the latest checkpoint under outputs/
 ckpt_path: null
 
 # seed for random number generators in pytorch, numpy and python.random

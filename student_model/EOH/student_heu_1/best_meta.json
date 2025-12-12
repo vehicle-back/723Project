@@ -1,0 +1,5 @@
+{
+  "generation": 1,
+  "score": 0.2899767756462097,
+  "algorithm": "Prioritize routing to the next unvisited node with the earliest closing time within the vehicle's remaining capacity and shortest travel distance from the current location."
+}

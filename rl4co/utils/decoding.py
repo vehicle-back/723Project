@@ -2,6 +2,7 @@ import abc
 
 from typing import Optional, Tuple
 
+from entmax import entmax15
 import torch
 import torch.nn.functional as F
 
@@ -145,6 +146,7 @@ def process_logits(
     top_k: int = 0,
     tanh_clipping: float = 0,
     mask_logits: bool = True,
+    use_entmax: bool = False, #default not using sparse attention, YG modify 12/1/25
 ):
     """Convert logits to log probabilities with additional features like temperature scaling, top-k and top-p sampling.
 
@@ -177,6 +179,14 @@ def process_logits(
         logits[~mask] = float("-inf")
 
     logits = logits / temperature  # temperature scaling
+    
+    #YG modify 12/1/25
+    #use entmax to produce sparse attention after masking
+    if use_entmax:
+        probs = entmax15(logits, dim=-1)  
+        logprobs = torch.log(probs + 1e-12)  #for stability
+        return logprobs
+
 
     if top_k > 0:
         top_k = min(top_k, logits.size(-1))  # safety check
@@ -217,6 +227,7 @@ class DecodingStrategy(metaclass=abc.ABCMeta):
     def __init__(
         self,
         temperature: float = 1.0,
+        use_entmax: bool = False, #YG modify 12/1/25
         top_p: float = 0.0,
         top_k: int = 0,
         mask_logits: bool = True,
@@ -232,6 +243,7 @@ class DecodingStrategy(metaclass=abc.ABCMeta):
         **kwargs,
     ) -> None:
         self.temperature = temperature
+        self.use_entmax = use_entmax #YG modify 12/1/25
         self.top_p = top_p
         self.top_k = top_k
         self.mask_logits = mask_logits
@@ -370,6 +382,7 @@ class DecodingStrategy(metaclass=abc.ABCMeta):
             top_k=self.top_k,
             tanh_clipping=self.tanh_clipping,
             mask_logits=self.mask_logits,
+            use_entmax=self.use_entmax #YG edit 12/1/25
         )
         logprobs, selected_action, td = self._step(
             logprobs, mask, td, action=action, **kwargs

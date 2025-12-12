@@ -101,3 +101,33 @@ class GraphAttentionNetwork(nn.Module):
         assert mask is None, "Mask not yet supported!"
         h = self.layers(x)
         return h
+
+
+class GraphAttentionNetworkProbing(GraphAttentionNetwork):
+    """Graph Attention Network variant that also exposes the hidden states after each layer.
+
+    Returns the final representation and a list with the output of every attention block
+    (in execution order), which can be used for probing or analysis.
+    """
+
+    def forward(self, x: Tensor, mask: Optional[Tensor] = None, return_all: bool = True):
+        """Forward pass with intermediate activations.
+
+        Args:
+            x: [batch_size, graph_size, embed_dim] initial embeddings to process
+            mask: [batch_size, graph_size, graph_size] mask for the input embeddings. Unused for now.
+            return_all: If True, also return a list of per-layer outputs.
+
+        Returns:
+            If `return_all` is True, returns `(h, hs)` where `h` is the final output and `hs`
+            is a list of hidden states after each layer. Otherwise returns only `h`.
+        """
+        assert mask is None, "Mask not yet supported!"
+
+        h = x
+        hs = []
+        for layer in self.layers:
+            h = layer(h)
+            hs.append(h)
+
+        return (h, hs) if return_all else h

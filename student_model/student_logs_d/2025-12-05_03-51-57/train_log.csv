@@ -1,0 +1,1 @@
+iter,train_loss,val_loss,train_kd,train_div,val_kd,val_div,train_teacher_p_vec,train_ensemble_p_vec,train_student_p_vec,val_teacher_p_vec,val_ensemble_p_vec,val_student_p_vec,ensemble_weights,lambda_kd,lambda_div

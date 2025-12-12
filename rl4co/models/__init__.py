@@ -22,6 +22,7 @@ from rl4co.models.rl.reinforce.baselines import REINFORCEBaseline, get_reinforce
 from rl4co.models.rl.reinforce.reinforce import REINFORCE
 from rl4co.models.zoo.active_search import ActiveSearch
 from rl4co.models.zoo.am import AttentionModel, AttentionModelPolicy
+from rl4co.models.zoo.aminterpret import AttentionModelInterpret, AttentionModelPolicyInterpret
 from rl4co.models.zoo.amppo import AMPPO
 from rl4co.models.zoo.dact import DACT, DACTPolicy
 from rl4co.models.zoo.deepaco import DeepACO, DeepACOPolicy

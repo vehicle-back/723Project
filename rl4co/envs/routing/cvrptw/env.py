@@ -220,7 +220,8 @@ class CVRPTWEnv(CVRPEnv):
     @staticmethod
     def load_data(
         name: str,
-        solomon=False,
+        batch_size=[],
+        solomon: bool = False,
         path_instances: str = None,
         type: str = None,
         compute_edge_weights: bool = False,

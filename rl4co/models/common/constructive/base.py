@@ -125,6 +125,7 @@ class ConstructivePolicy(nn.Module):
         decoder: ConstructiveDecoder | Callable,
         env_name: str = "tsp",
         temperature: float = 1.0,
+        use_entmax: bool = False, #YG modify 12/1/25
         tanh_clipping: float = 0,
         mask_logits: bool = True,
         train_decode_type: str = "sampling",
@@ -153,6 +154,9 @@ class ConstructivePolicy(nn.Module):
         self.train_decode_type = train_decode_type
         self.val_decode_type = val_decode_type
         self.test_decode_type = test_decode_type
+        self.use_entmax = use_entmax #YG modify 12/1/25
+
+
 
     def forward(
         self,
@@ -215,6 +219,11 @@ class ConstructivePolicy(nn.Module):
             tanh_clipping=decoding_kwargs.pop("tanh_clipping", self.tanh_clipping),
             mask_logits=decoding_kwargs.pop("mask_logits", self.mask_logits),
             store_all_logp=decoding_kwargs.pop("store_all_logp", return_entropy),
+
+            #YG modify 12/1/25, HC temporarily commented it out for debugging
+            # use_entmax=self.use_entmax,
+
+
             **decoding_kwargs,
         )
 

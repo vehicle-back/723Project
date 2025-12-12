@@ -25,6 +25,9 @@ def env_context_embedding(env_name: str, config: dict) -> nn.Module:
         "svrp": SVRPContext,
         "sdvrp": VRPContext,
         "pctsp": PCTSPContext,
+        "cpctsp": CPCTSPContext,
+        "cpctspb": CPCTSPBContext,
+        "cpctsptw": CPCTSPContext,
         "spctsp": PCTSPContext,
         "op": OPContext,
         "dpp": DPPContext,
@@ -37,6 +40,7 @@ def env_context_embedding(env_name: str, config: dict) -> nn.Module:
         "shpp": TSPContext,
         "flp": FLPContext,
         "mcp": MCPContext,
+        "vrpb": VRPBContext,
     }
 
     if env_name not in embedding_registry:
@@ -156,6 +160,16 @@ class VRPContext(EnvContext):
         state_embedding = td["vehicle_capacity"] - td["used_capacity"]
         return state_embedding
 
+class VRPBContext(EnvContext):
+    """Context embedding for VRPB (capacity + linehaul/backhaul flag)."""
+
+    def __init__(self, embed_dim):
+        super().__init__(embed_dim=embed_dim, step_context_dim=embed_dim + 2)
+
+    def _state_embedding(self, _, td):
+        capacity = td["vehicle_capacity"] - td["used_capacity"]
+        status = td["status"].float()
+        return torch.cat([capacity, status], -1)
 
 class VRPTWContext(VRPContext):
     """Context embedding for the Capacitated Vehicle Routing Problem (CVRP).
@@ -207,6 +221,40 @@ class PCTSPContext(EnvContext):
         )[..., None]
         return state_embedding
 
+
+
+class CPCTSPContext(EnvContext):
+    """Context embedding for the Capacitated Vehicle Routing Problem (CVRP).
+    Project the following to the embedding space:
+        - current node embedding
+        - remaining capacity (vehicle_capacity - used_capacity)
+    """
+
+    def __init__(self, embed_dim):
+        super(CPCTSPContext, self).__init__(
+            embed_dim=embed_dim, step_context_dim=embed_dim + 1
+        )
+
+    def _state_embedding(self, embeddings, td):
+        state_embedding = td["vehicle_capacity"] - td["used_capacity"]
+        return state_embedding
+    
+class CPCTSPBContext(EnvContext):
+    """Context embedding for the Capacitated Vehicle Routing Problem (CVRP).
+    Project the following to the embedding space:
+        - current node embedding
+        - remaining capacity (vehicle_capacity - used_capacity)
+    """
+
+    def __init__(self, embed_dim):
+        super(CPCTSPBContext, self).__init__(
+            embed_dim=embed_dim, step_context_dim=embed_dim + 2
+        )
+
+    def _state_embedding(self, embeddings, td):
+        capacity = td["vehicle_capacity"] - td["used_capacity"]
+        status = td["status"].float()
+        return torch.cat([capacity, status], -1)
 
 class OPContext(EnvContext):
     """Context embedding for the Orienteering Problem (OP).

@@ -10,6 +10,9 @@ from rl4co.envs.graph import FLPEnv, MCPEnv
 # Routing
 from rl4co.envs.routing import (
     ATSPEnv,
+    CPCTSPEnv,
+    CPCTSPBEnv,
+    CPCTSPTWEnv,
     CVRPEnv,
     CVRPMVCEnv,
     CVRPTWEnv,
@@ -27,6 +30,7 @@ from rl4co.envs.routing import (
     SVRPEnv,
     TSPEnv,
     TSPkoptEnv,
+    VRPBEnv,
 )
 
 # Scheduling
@@ -35,6 +39,9 @@ from rl4co.envs.scheduling import FFSPEnv, FJSPEnv, JSSPEnv, SMTWTPEnv
 # Register environments
 ENV_REGISTRY = {
     "atsp": ATSPEnv,
+    "cpctsp": CPCTSPEnv,
+    "cpctspb": CPCTSPBEnv,
+    "cpctsptw": CPCTSPTWEnv,
     "cvrp": CVRPEnv,
     "cvrptw": CVRPTWEnv,
     "cvrpmvc": CVRPMVCEnv,
@@ -57,6 +64,7 @@ ENV_REGISTRY = {
     "mdcpdp": MDCPDPEnv,
     "mtvrp": MTVRPEnv,
     "tsp_kopt": TSPkoptEnv,
+    "vrpb": VRPBEnv,
     "mcp": MCPEnv,
     "flp": FLPEnv,
 }
