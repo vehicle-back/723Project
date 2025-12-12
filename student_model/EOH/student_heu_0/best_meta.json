@@ -1,0 +1,5 @@
+{
+  "generation": 12,
+  "score": 0.21600860357284546,
+  "algorithm": "Prioritize routing to the unvisited node with the maximum remaining vehicle capacity utilization while moderately balancing the slack time until the end of its time window and imposing a stronger penalty on nodes with longer travel distances."
+}

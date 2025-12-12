@@ -1,0 +1,49 @@
+# -----------------------------
+# Teacher checkpoint & env
+# -----------------------------
+checkpoint_path: "/home/probing/rl4co/logs/train/runs/cvrptw100/am-cvrptw100/2025-11-20_01-57-37/checkpoints/epoch_188.ckpt"
+env_name: "cvrptw"
+num_loc: 100
+seed: 4321
+
+# -----------------------------
+# Student model
+# -----------------------------
+num_students: 5
+student_embed_dim: 64
+student_head: 2
+student_encoding_layers: 3
+student_sparse_attention: True
+# -----------------------------
+# Gating Model (If used)
+# -----------------------------
+gated_embed_dim: 32
+gated_head: 2
+# -----------------------------
+# Training hyperparameters
+# -----------------------------
+total_iters: 10
+rollout_batch: 256
+num_rollouts: 10
+train_batch: 2046
+lr: 0.0001
+decode_type: "greedy"
+lambda_div: 0
+
+# -----------------------------
+# Validation
+# -----------------------------
+val_num_rollouts: 5
+val_batch: 1024
+temperature: 1.0
+
+# -----------------------------
+# Logging & checkpoint
+# -----------------------------
+save_root: "./student_logs_d"
+save_interval: 1
+
+# -----------------------------
+# Device
+# -----------------------------
+device: "cuda"

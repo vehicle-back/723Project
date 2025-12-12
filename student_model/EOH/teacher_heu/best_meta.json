@@ -1,0 +1,5 @@
+{
+  "generation": 1,
+  "score": 0.6817938089370728,
+  "algorithm": "Prioritize routing to the next unvisited node with the highest ratio of remaining demand to travel duration from the current location, ensuring capacity and time window constraints are satisfied."
+}

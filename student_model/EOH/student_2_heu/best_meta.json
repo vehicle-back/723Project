@@ -1,0 +1,5 @@
+{
+  "generation": 1,
+  "score": 1000000000.0,
+  "algorithm": "Prioritize routing to the closest unvisited node within the vehicle’s remaining capacity and time window constraints, minimizing the sum of travel distance and waiting time."
+}

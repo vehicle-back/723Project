@@ -1,0 +1,5 @@
+{
+  "generation": 1,
+  "score": 0.5592281520366669,
+  "algorithm": "Prioritize routing to the next node with the earliest closing time window that can be reached within remaining capacity and time constraints while minimizing incremental travel distance."
+}
